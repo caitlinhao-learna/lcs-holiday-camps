@@ -79,7 +79,12 @@ h1 {
   line-height: 1.05; letter-spacing: -.02em; margin: 18px 0 10px; text-wrap: balance;
 }
 .lede { margin: 0; max-width: 60ch; color: var(--muted); font-size: 17px; }
-.dates-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.dates-strip { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; }
+.period { display: grid; gap: 4px; }
+.period-name { font-size: 13px; font-weight: 700; color: var(--muted); }
+.period-days { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.period-days .to { color: var(--muted); font-size: 14px; }
+.period-days .span-len { color: var(--muted); font-size: 14px; font-weight: 600; margin-left: 4px; }
 .day {
   font-variant-numeric: tabular-nums; text-align: center; min-width: 58px;
   background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 6px 8px;
@@ -91,7 +96,7 @@ h1 {
 .filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
 .filters .wrap { padding-block: 12px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
-.seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule-strong); border-radius: 10px; overflow: hidden; background: var(--surface); }
 .seg button { font: 600 15px/1 var(--font-body); border: 0; background: transparent; color: var(--ink); padding: 10px 14px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .field { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); }
@@ -123,6 +128,11 @@ main .wrap { padding-block: 20px 40px; }
 .pill.confirmed { color: var(--ok); background: var(--ok-bg); }
 .pill.request, .pill.tbc { color: var(--warn); background: var(--warn-bg); }
 .pill.none { color: var(--none); background: var(--none-bg); }
+.pill.small { font-size: 12px; padding: 2px 8px; vertical-align: 1px; }
+.when-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.empty p { margin: 0; }
+.empty p + p { margin-top: 8px; }
+.empty a { color: var(--accent); font-weight: 700; }
 .when { font-weight: 700; font-size: 17px; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 18px; margin: 0; }
 .facts div { min-width: 0; }
@@ -167,17 +177,14 @@ footer p { margin: 0; max-width: 70ch; }
       </div>
       <h1 data-i18n="title"></h1>
       <p class="lede" data-i18n="lede"></p>
-      <div class="dates-strip" id="dates-strip" aria-label="November holiday dates"></div>
+      <div class="dates-strip" id="dates-strip" aria-label="Holiday dates"></div>
     </div>
   </div>
 </header>
 
 <nav class="filters" aria-label="Filters">
   <div class="wrap">
-    <div class="seg" role="group" aria-label="Period">
-      <button type="button" id="view-nov" data-view="nov" aria-pressed="true"></button>
-      <button type="button" id="view-all" data-view="all" aria-pressed="false"></button>
-    </div>
+    <div class="seg" id="views" role="group" aria-label="Holiday period"></div>
     <label class="field" for="age"><span data-i18n="ageLabel"></span>
       <select id="age"></select>
     </label>
@@ -207,39 +214,77 @@ footer p { margin: 0; max-width: 70ch; }
 <!-- DIRECTORY DATA: regenerated each morning from the approved rows of the "Activity Provider - LCS" Google Sheet. -->
 <script type="application/json" id="directory-data">
 {
-  "updated": "2026-10-23",
+  "updated": "2026-11-29",
   "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdEEGPk9A27zf74InYOadsAnPLya5Q5KQ-sLznL3JgtOdnEvQ/viewform",
-  "holiday": [
-    "2026-11-09",
-    "2026-11-10",
-    "2026-11-11",
-    "2026-11-12",
-    "2026-11-13"
+  "periods": [
+    {
+      "id": "nov26",
+      "label": {
+        "en": "November holidays",
+        "fr": "Vacances de novembre"
+      },
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    {
+      "id": "sum26",
+      "label": {
+        "en": "Summer holidays",
+        "fr": "Vacances d'été"
+      },
+      "start": "2026-12-21",
+      "end": "2027-01-15"
+    },
+    {
+      "id": "feb27",
+      "label": {
+        "en": "February holidays",
+        "fr": "Vacances de février"
+      },
+      "start": "2027-02-22",
+      "end": "2027-02-26"
+    },
+    {
+      "id": "apr27",
+      "label": {
+        "en": "April holidays",
+        "fr": "Vacances d'avril"
+      },
+      "start": "2027-04-19",
+      "end": "2027-04-30"
+    }
   ],
   "providers": [
     {
       "name": "Sydney Circus Company",
       "cat": "circus",
       "location": "1/42 William Street, Botany",
-      "ageMin": 5,
+      "ageMin": 4,
       "ageMax": 12,
       "places": {
-        "en": "30 per day",
-        "fr": "30 par jour"
+        "en": "35 per day",
+        "fr": "35 par jour"
       },
       "price": {
         "en": "$120 per day",
         "fr": "120 $ par jour"
       },
-      "nov": "confirmed",
-      "novDates": {
-        "en": "Tue 10 and Thu 12 Nov",
-        "fr": "Mar. 10 et jeu. 12 nov."
+      "note": {
+        "en": "Circus and performance camp, 9am to 2pm.",
+        "fr": "Stage de cirque et d'arts du spectacle, 9h à 14h."
       },
-      "note": null,
-      "email": "kim@sydneycircuscompany.com",
+      "email": "info@sydneycircuscompany.com",
       "phone": "0420 201 466",
-      "url": "https://www.sydneycircuscompany.com/kids-circus-workshops"
+      "url": "https://www.trybooking.com/DPQDU",
+      "sessions": {
+        "nov26": {
+          "status": "confirmed",
+          "dates": {
+            "en": "Tue 10 and Thu 12 Nov",
+            "fr": "Mar. 10 et jeu. 12 nov."
+          }
+        }
+      }
     },
     {
       "name": "Le Petit Prince",
@@ -255,18 +300,22 @@ footer p { margin: 0; max-width: 70ch; }
         "en": "$143 per day, aftercare $26",
         "fr": "143 $ par jour, garderie 26 $"
       },
-      "nov": "confirmed",
-      "novDates": {
-        "en": "Mon 9 to Fri 13 Nov",
-        "fr": "Du lun. 9 au ven. 13 nov."
-      },
       "note": {
         "en": "Camp held entirely in French, for Maternelle to CP. 8:45am to 3:15pm, aftercare until 5:15pm. Children must be toilet trained.",
         "fr": "Stage entièrement en français, de la maternelle au CP. 8h45 à 15h15, garderie jusqu'à 17h15. Les enfants doivent être propres."
       },
       "email": "jess@lepetitprince.com.au",
       "phone": "0425 255 626",
-      "url": "https://www.lepetitprince.com.au/holiday-camps/"
+      "url": "https://www.lepetitprince.com.au/holiday-camps/",
+      "sessions": {
+        "nov26": {
+          "status": "confirmed",
+          "dates": {
+            "en": "Mon 9 to Fri 13 Nov",
+            "fr": "Du lun. 9 au ven. 13 nov."
+          }
+        }
+      }
     },
     {
       "name": "Toon Creations",
@@ -282,18 +331,22 @@ footer p { margin: 0; max-width: 70ch; }
         "en": "$95 per day",
         "fr": "95 $ par jour"
       },
-      "nov": "confirmed",
-      "novDates": {
-        "en": "Tue 10 and Thu 12 Nov",
-        "fr": "Mar. 10 et jeu. 12 nov."
-      },
       "note": {
         "en": "Cartoon drawing workshops. The November program is still being finalised. Use code LSC Friend for a discount when booking with a friend or sibling.",
         "fr": "Ateliers de dessin de bande dessinée. Le programme de novembre est en cours de finalisation. Code LSC Friend : réduction pour une réservation avec un ami ou un frère ou une sœur."
       },
       "email": "info@tooncreations.net",
       "phone": "0412 131 513",
-      "url": "https://www.tooncreations.net/booking-calendar/10-13-november-bondi-studio"
+      "url": "https://www.tooncreations.net/booking-calendar/10-13-november-bondi-studio",
+      "sessions": {
+        "nov26": {
+          "status": "confirmed",
+          "dates": {
+            "en": "Tue 10 and Thu 12 Nov",
+            "fr": "Mar. 10 et jeu. 12 nov."
+          }
+        }
+      }
     },
     {
       "name": "Little Ginger Studio",
@@ -306,18 +359,84 @@ footer p { margin: 0; max-width: 70ch; }
         "en": "$115 per day ($105 second child, $95 third)",
         "fr": "115 $ par jour (105 $ 2e enfant, 95 $ 3e)"
       },
-      "nov": "request",
-      "novDates": {
-        "en": "Tue 10 Nov, if at least 12 children register",
-        "fr": "Mar. 10 nov., si au moins 12 enfants s'inscrivent"
-      },
       "note": {
         "en": "Art camp, 9am to 3pm, aftercare until 4pm. A dedicated LCS day will only run with enough interest, so contact the studio to register.",
         "fr": "Stage d'arts plastiques, 9h à 15h, garderie jusqu'à 16h. Une journée réservée au LCS n'aura lieu qu'avec assez d'inscrits : contactez le studio."
       },
       "email": "danielle@littlegingerstudio.com",
       "phone": "0407 773 743",
-      "url": "https://www.littlegingerstudio.com/school-holiday-care"
+      "url": "https://www.littlegingerstudio.com/school-holiday-care",
+      "sessions": {
+        "nov26": {
+          "status": "request",
+          "dates": {
+            "en": "Tue 10 Nov, if at least 12 children register",
+            "fr": "Mar. 10 nov., si au moins 12 enfants s'inscrivent"
+          }
+        }
+      }
+    },
+    {
+      "name": "Janice Eliovson",
+      "cat": "arts",
+      "location": "Matraville",
+      "ageMin": 6,
+      "ageMax": 16,
+      "places": {
+        "en": "12 per day",
+        "fr": "12 par jour"
+      },
+      "price": {
+        "en": "$135 full day, $85 half day",
+        "fr": "135 $ la journée, 85 $ la demi-journée"
+      },
+      "note": {
+        "en": "Art workshops, 9:30am to 3pm; half day 9:30am to 12:30pm. Join the waitlist for your chosen day. Bookings open once minimum numbers are met, first come, first served.",
+        "fr": "Ateliers d'art, 9h30 à 15h ; demi-journée de 9h30 à 12h30. Inscrivez votre enfant sur la liste d'attente pour le jour choisi. Les réservations ouvrent dès que le minimum est atteint, par ordre d'arrivée."
+      },
+      "email": "janiceeliovsonart@gmail.com",
+      "phone": "0414 631 454",
+      "url": "https://app.kidsbook.io/activity/french-school-november-2026-holiday-program",
+      "sessions": {
+        "nov26": {
+          "status": "request",
+          "dates": {
+            "en": "Mon 9 to Fri 13 Nov (Tue 10 is a half day), once enough children join the waitlist",
+            "fr": "Du lun. 9 au ven. 13 nov. (demi-journée le mar. 10), dès que la liste d'attente est suffisante"
+          }
+        }
+      }
+    },
+    {
+      "name": "Monster Skatepark",
+      "cat": "sport",
+      "location": "1A Grand Parade, Sydney Olympic Park",
+      "ageMin": 3,
+      "ageMax": 18,
+      "places": {
+        "en": "Minimum 5 to run",
+        "fr": "5 enfants minimum"
+      },
+      "price": {
+        "en": "$149 per day",
+        "fr": "149 $ par jour"
+      },
+      "note": {
+        "en": "Skate, scooter and BMX camp, 8am to 5pm. Pick-up from Maroubra.",
+        "fr": "Stage de skate, trottinette et BMX, 8h à 17h. Ramassage à Maroubra."
+      },
+      "email": "info@monsterskatepark.com",
+      "phone": "02 8459 7433",
+      "url": "https://monsterskatepark.com/camps/",
+      "sessions": {
+        "nov26": {
+          "status": "request",
+          "dates": {
+            "en": "Any day Mon 9 to Fri 13 Nov, if at least 5 children sign up",
+            "fr": "N'importe quel jour du lun. 9 au ven. 13 nov., si au moins 5 enfants s'inscrivent"
+          }
+        }
+      }
     },
     {
       "name": "Woollahra Sailing Club",
@@ -330,15 +449,19 @@ footer p { margin: 0; max-width: 70ch; }
         "en": "From $150 per day (past rates)",
         "fr": "À partir de 150 $ par jour (tarifs précédents)"
       },
-      "nov": "tbc",
-      "novDates": null,
       "note": {
         "en": "Sailing and water sports camps, 9am to 3pm. We have asked about November dates.",
         "fr": "Stages de voile et sports nautiques, 9h à 15h. Nous avons demandé les dates de novembre."
       },
       "email": "sailing.school@woollahrasailingclub.org.au",
       "phone": "02 9371 9805",
-      "url": "https://kidsbook.com.au/p/woollahrasailingschool"
+      "url": "https://kidsbook.com.au/p/woollahrasailingschool",
+      "sessions": {
+        "nov26": {
+          "status": "tbc",
+          "dates": null
+        }
+      }
     },
     {
       "name": "Happy Builder",
@@ -354,36 +477,19 @@ footer p { margin: 0; max-width: 70ch; }
         "en": "On enquiry",
         "fr": "Sur demande"
       },
-      "nov": "tbc",
-      "novDates": null,
       "note": {
         "en": "KAPLA wooden-plank building workshops. We have asked about November dates.",
         "fr": "Ateliers de construction KAPLA. Nous avons demandé les dates de novembre."
       },
       "email": "info@happybuilder.com.au",
       "phone": "0418 963 853",
-      "url": "https://www.happybuilder.com.au/contact"
-    },
-    {
-      "name": "Monster Skate Park",
-      "cat": "sport",
-      "location": "1A Grand Parade, Sydney Olympic Park",
-      "ageMin": 4,
-      "ageMax": 18,
-      "places": null,
-      "price": {
-        "en": "From $149 per day",
-        "fr": "À partir de 149 $ par jour"
-      },
-      "nov": "none",
-      "novDates": null,
-      "note": {
-        "en": "Skate, scooter and BMX camps, 8:30am to 5pm, food and gear included. Runs during NSW school holidays.",
-        "fr": "Stages de skate, trottinette et BMX, 8h30 à 17h, repas et équipement inclus. Pendant les vacances scolaires NSW."
-      },
-      "email": "info@monsterskatepark.com",
-      "phone": "02 8459 7433",
-      "url": "https://monsterskatepark.com/camps/"
+      "url": "https://www.happybuilder.com.au/contact",
+      "sessions": {
+        "nov26": {
+          "status": "tbc",
+          "dates": null
+        }
+      }
     },
     {
       "name": "Murphy Sports",
@@ -396,15 +502,19 @@ footer p { margin: 0; max-width: 70ch; }
         "en": "$60 per day",
         "fr": "60 $ par jour"
       },
-      "nov": "none",
-      "novDates": null,
       "note": {
         "en": "Multi-sports holiday club, 8:15am to 3pm, aftercare until 5:30pm. Runs during NSW school holidays.",
         "fr": "Club multisports, 8h15 à 15h, garderie jusqu'à 17h30. Pendant les vacances scolaires NSW."
       },
       "email": "murphysports@gmail.com",
       "phone": "0424 745 778",
-      "url": "https://murphysports.com.au/book-now/"
+      "url": "https://murphysports.com.au/book-now/",
+      "sessions": {
+        "nov26": {
+          "status": "none",
+          "dates": null
+        }
+      }
     },
     {
       "name": "UNSW Fitness & Aquatic Centre",
@@ -417,15 +527,19 @@ footer p { margin: 0; max-width: 70ch; }
         "en": "$125 per day",
         "fr": "125 $ par jour"
       },
-      "nov": "none",
-      "novDates": null,
       "note": {
         "en": "Holiday camp with an optional food package ($20 per day). Runs during NSW school holidays.",
         "fr": "Stage de vacances, repas en option (20 $ par jour). Pendant les vacances scolaires NSW."
       },
       "email": "info@unswfac.com.au",
       "phone": "02 9662 5112",
-      "url": "https://UNSWFAC_SHP_Sept26.eventbrite.com.au"
+      "url": "https://UNSWFAC_SHP_Sept26.eventbrite.com.au",
+      "sessions": {
+        "nov26": {
+          "status": "none",
+          "dates": null
+        }
+      }
     },
     {
       "name": "Elaine G With Love",
@@ -441,15 +555,19 @@ footer p { margin: 0; max-width: 70ch; }
         "en": "$148 per day",
         "fr": "148 $ par jour"
       },
-      "nov": "none",
-      "novDates": null,
       "note": {
         "en": "Ceramics workshops, 9:30am to 3pm. Away in November; next workshops in December.",
         "fr": "Ateliers de céramique, 9h30 à 15h. Absente en novembre ; prochains ateliers en décembre."
       },
       "email": "hello@elainegwithlove.com",
       "phone": null,
-      "url": "https://kidsbook.com.au/activity/ceramic-workshop-with-elaine-g---sep---oct-2026"
+      "url": "https://kidsbook.com.au/activity/ceramic-workshop-with-elaine-g---sep---oct-2026",
+      "sessions": {
+        "nov26": {
+          "status": "none",
+          "dates": null
+        }
+      }
     }
   ]
 }
@@ -463,18 +581,19 @@ footer p { margin: 0; max-width: 70ch; }
     en: {
       eyebrow: "Parents & Friends Association · Lycée Condorcet Sydney",
       title: "LCS holiday camps",
-      lede: "Camps and activities for LCS families during the November holidays, when NSW schools are still in term and few programs run.",
-      viewNov: "November holidays", viewAll: "All providers",
+      lede: "Camps and activities for LCS families during the LCS school holidays, including the weeks when NSW schools are still in term and few programs run.",
+      viewAll: "All providers", periodLabel: "Holidays",
       ageLabel: "Child's age", anyAge: "Any age", years: " yrs",
       cats: { all: "All activities", arts: "Arts & crafts", circus: "Circus", language: "French language", sport: "Sport", water: "Sailing & water", stem: "Building & STEM" },
-      status: { confirmed: "Confirmed for LCS", request: "On request", tbc: "Awaiting reply", none: "Not in November" },
-      novPrefix: "November: ",
-      noNov: "No November dates",
-      tbcDates: "November dates to be confirmed",
+      status: { confirmed: "Confirmed for LCS", request: "On request", tbc: "Awaiting reply", none: "Not running" },
+      tbcDates: "Dates to be confirmed",
+      notRunning: "Not running these holidays",
       ages: "Ages", agesNone: "Not listed", price: "Price", where: "Where", places: "Places",
       book: "Book or enquire", copy: "Copy", copied: "Copied",
-      count: function (n, v) { return n + (n === 1 ? " provider" : " providers") + (v === "nov" ? " for the November holidays" : " in the directory"); },
+      count: function (n, label) { return n + (n === 1 ? " provider" : " providers") + (label ? " for the " + label.toLowerCase() : " in the directory"); },
       empty: "No providers match these filters. Try another age or activity.",
+      emptyPeriod: "No programs are listed for these holidays yet. Check back soon.",
+      emptyPeriodCta: "Providers can submit a program here.",
       footer: "Compiled by the Parents and Friends Association of Lycée Condorcet Sydney. Details are supplied by each provider.",
       disclaimerTitle: "Disclaimer",
       disclaimer: [
@@ -485,23 +604,26 @@ footer p { margin: 0; max-width: 70ch; }
       ],
       updated: "Last updated ",
       providerCta: "Run a holiday program?", providerLink: "Submit your camp",
-      dow: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], month: "Nov"
+      to: "to", weeks: function (n) { return n === 1 ? "1 week" : n + " weeks"; },
+      dow: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     },
     fr: {
       eyebrow: "Association des Parents et Amis · Lycée Condorcet Sydney",
       title: "Stages de vacances LCS",
-      lede: "Stages et activités pour les familles du LCS pendant les vacances de novembre, alors que les écoles NSW sont en période scolaire et que peu de programmes sont proposés.",
-      viewNov: "Vacances de novembre", viewAll: "Tous les prestataires",
+      lede: "Stages et activités pour les familles du LCS pendant les vacances scolaires du lycée, y compris lorsque les écoles NSW sont en période scolaire et que peu de programmes sont proposés.",
+      viewAll: "Tous les prestataires", periodLabel: "Vacances",
       ageLabel: "Âge de l'enfant", anyAge: "Tous âges", years: " ans",
       cats: { all: "Toutes les activités", arts: "Arts plastiques", circus: "Cirque", language: "Langue française", sport: "Sport", water: "Voile et nautique", stem: "Construction et sciences" },
-      status: { confirmed: "Confirmé pour le LCS", request: "Sur demande", tbc: "En attente de réponse", none: "Pas en novembre" },
-      novPrefix: "Novembre : ",
-      noNov: "Pas de dates en novembre",
-      tbcDates: "Dates de novembre à confirmer",
+      status: { confirmed: "Confirmé pour le LCS", request: "Sur demande", tbc: "En attente de réponse", none: "Pas proposé" },
+      tbcDates: "Dates à confirmer",
+      notRunning: "Pas proposé pendant ces vacances",
       ages: "Âges", agesNone: "Non précisé", price: "Tarif", where: "Lieu", places: "Places",
       book: "Réserver ou se renseigner", copy: "Copier", copied: "Copié",
-      count: function (n, v) { return n + (n === 1 ? " prestataire" : " prestataires") + (v === "nov" ? " pour les vacances de novembre" : " dans l'annuaire"); },
+      count: function (n, label) { return n + (n === 1 ? " prestataire" : " prestataires") + (label ? " pour les " + label.toLowerCase() : " dans l'annuaire"); },
       empty: "Aucun prestataire ne correspond à ces filtres. Essayez un autre âge ou une autre activité.",
+      emptyPeriod: "Aucun programme n'est encore proposé pour ces vacances. Revenez bientôt.",
+      emptyPeriodCta: "Les prestataires peuvent proposer un programme ici.",
       footer: "Annuaire réalisé par l'Association des Parents et Amis du Lycée Condorcet Sydney. Les informations sont fournies par chaque prestataire.",
       disclaimerTitle: "Avertissement",
       disclaimer: [
@@ -512,12 +634,25 @@ footer p { margin: 0; max-width: 70ch; }
       ],
       updated: "Dernière mise à jour : ",
       providerCta: "Vous proposez un programme de vacances ?", providerLink: "Inscrire votre stage",
-      dow: ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."], month: "nov."
+      to: "au", weeks: function (n) { return n === 1 ? "1 semaine" : n + " semaines"; },
+      dow: ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."],
+      months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
     }
   };
 
   var order = { confirmed: 0, request: 1, tbc: 2, none: 3 };
-  var state = { lang: "en", view: "nov", age: "", cat: "all" };
+
+  // Show only holiday periods that have not finished yet (fall back to the last one if all are past).
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  var today = todayISO();
+  var PERIODS = DATA.periods.filter(function (p) { return p.end >= today; });
+  if (!PERIODS.length) PERIODS = DATA.periods.slice(-1);
+  function periodById(id) { for (var i = 0; i < PERIODS.length; i++) if (PERIODS[i].id === id) return PERIODS[i]; return null; }
+
+  var state = { lang: "en", view: PERIODS[0].id, age: "", cat: "all" };
 
   try {
     var saved = localStorage.getItem("lcs-lang");
@@ -536,6 +671,8 @@ footer p { margin: 0; max-width: 70ch; }
     return n;
   }
   function L(v) { if (v == null) return null; return typeof v === "string" ? v : (v[state.lang] || v.en); }
+  function D(iso) { return new Date(iso + "T12:00:00"); }
+  function session(p, id) { return (p.sessions && p.sessions[id]) || null; }
 
   function copyText(btn, text) {
     var t = T[state.lang];
@@ -551,25 +688,46 @@ footer p { margin: 0; max-width: 70ch; }
     var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
   }
 
+  function dayBox(iso, t) {
+    var d = D(iso);
+    return el("div", { cls: "day" }, [
+      el("span", { text: t.dow[d.getDay()] }),
+      el("b", { text: String(d.getDate()) }),
+      el("span", { text: t.months[d.getMonth()] })
+    ]);
+  }
+
   function renderStatic() {
     var t = T[state.lang];
     document.documentElement.lang = state.lang;
     document.querySelectorAll("[data-i18n]").forEach(function (n) { n.textContent = t[n.getAttribute("data-i18n")]; });
-    document.getElementById("view-nov").textContent = t.viewNov;
-    document.getElementById("view-all").textContent = t.viewAll;
     ["en", "fr"].forEach(function (l) { document.getElementById("lang-" + l).setAttribute("aria-pressed", String(state.lang === l)); });
-    ["nov", "all"].forEach(function (v) { document.getElementById("view-" + v).setAttribute("aria-pressed", String(state.view === v)); });
 
+    // Period switch
+    var views = document.getElementById("views");
+    views.textContent = "";
+    PERIODS.concat([{ id: "all" }]).forEach(function (p) {
+      var b = el("button", { type: "button", id: "view-" + p.id, "aria-pressed": String(state.view === p.id), text: p.id === "all" ? t.viewAll : L(p.label) });
+      b.addEventListener("click", function () { state.view = p.id; renderStatic(); renderList(); });
+      views.appendChild(b);
+    });
+
+    // Dates for the selected period (or every upcoming period in the "all" view)
     var strip = document.getElementById("dates-strip");
     strip.textContent = "";
-    DATA.holiday.forEach(function (iso) {
-      var d = new Date(iso + "T12:00:00");
-      strip.appendChild(el("div", { cls: "day" }, [
-        el("span", { text: t.dow[d.getDay()] }),
-        el("b", { text: String(d.getDate()) }),
-        el("span", { text: t.month })
-      ]));
+    var shown = state.view === "all" ? PERIODS : [periodById(state.view)];
+    shown.forEach(function (p) {
+      var days = Math.round((D(p.end) - D(p.start)) / 86400000) + 1;
+      var group = el("div", { cls: "period" }, [
+        state.view === "all" ? el("div", { cls: "period-name", text: L(p.label) }) : null,
+        el("div", { cls: "period-days" }, p.start === p.end ? [dayBox(p.start, t)] : [
+          dayBox(p.start, t), el("span", { cls: "to", text: t.to }), dayBox(p.end, t),
+          days > 7 ? el("span", { cls: "span-len", text: t.weeks(Math.round(days / 7)) }) : null
+        ])
+      ]);
+      strip.appendChild(group);
     });
+    strip.setAttribute("aria-label", t.periodLabel);
 
     var sel = document.getElementById("age");
     sel.textContent = "";
@@ -587,7 +745,7 @@ footer p { margin: 0; max-width: 70ch; }
       chips.appendChild(b);
     });
 
-    var d = new Date(DATA.updated + "T12:00:00");
+    var d = D(DATA.updated);
     document.getElementById("updated").textContent = t.updated + d.toLocaleDateString(state.lang === "fr" ? "fr-FR" : "en-AU", { day: "numeric", month: "long", year: "numeric" });
 
     var db = document.getElementById("disclaimer-body");
@@ -599,29 +757,70 @@ footer p { margin: 0; max-width: 70ch; }
     else cta.hidden = true;
   }
 
+  function rank(p) {
+    if (state.view !== "all") { var s = session(p, state.view); return s ? order[s.status] : 9; }
+    var best = 9;
+    PERIODS.forEach(function (per) { var s = session(p, per.id); if (s && order[s.status] < best) best = order[s.status]; });
+    return best;
+  }
+
+  function whenLine(s, t) {
+    if (s.status === "none") return t.notRunning;
+    return s.dates ? L(s.dates) : t.tbcDates;
+  }
+
   function renderList() {
     var t = T[state.lang];
     var age = state.age === "" ? null : Number(state.age);
-    var items = DATA.providers.filter(function (p) {
-      if (state.view === "nov" && p.nov === "none") return false;
+    var period = state.view === "all" ? null : periodById(state.view);
+    var inPeriod = DATA.providers.filter(function (p) {
+      if (!period) return true;
+      var s = session(p, period.id);
+      return s && s.status !== "none";
+    });
+    var items = inPeriod.filter(function (p) {
       if (state.cat !== "all" && p.cat !== state.cat) return false;
       if (age !== null && p.ageMin != null && (age < p.ageMin || age > p.ageMax)) return false;
       return true;
-    }).sort(function (a, b) { return order[a.nov] - order[b.nov] || a.name.localeCompare(b.name); });
+    }).sort(function (a, b) { return rank(a) - rank(b) || a.name.localeCompare(b.name); });
 
-    document.getElementById("count").textContent = t.count(items.length, state.view);
+    document.getElementById("count").textContent = t.count(items.length, period ? L(period.label) : null);
     var list = document.getElementById("list");
     list.textContent = "";
-    if (!items.length) { list.appendChild(el("div", { cls: "empty", text: t.empty })); return; }
+    if (!items.length) {
+      if (period && !inPeriod.length) {
+        var box = el("div", { cls: "empty" }, [el("p", { text: t.emptyPeriod })]);
+        if (DATA.formUrl) box.appendChild(el("p", null, [el("a", { href: DATA.formUrl, target: "_blank", rel: "noopener", text: t.emptyPeriodCta })]));
+        list.appendChild(box);
+      } else list.appendChild(el("div", { cls: "empty", text: t.empty }));
+      return;
+    }
 
     items.forEach(function (p) {
-      var when = p.nov === "none" ? t.noNov : (p.novDates ? t.novPrefix + L(p.novDates) : t.tbcDates);
+      var s = period ? session(p, period.id) : null;
+      var price = (s && s.price) || p.price;
       var facts = el("dl", { cls: "facts" }, [
         el("div", null, [el("dt", { text: t.ages }), el("dd", { text: p.ageMin != null ? p.ageMin + "–" + p.ageMax + t.years : t.agesNone })]),
-        el("div", null, [el("dt", { text: t.price }), el("dd", { text: L(p.price) || "–" })]),
+        el("div", null, [el("dt", { text: t.price }), el("dd", { text: L(price) || "–" })]),
         el("div", null, [el("dt", { text: t.where }), el("dd", { text: L(p.location) })]),
         p.places ? el("div", null, [el("dt", { text: t.places }), el("dd", { text: L(p.places) })]) : null
       ]);
+
+      var when;
+      if (period) when = el("div", { cls: "when", text: whenLine(s, t) });
+      else {
+        when = el("ul", { cls: "when-list" });
+        PERIODS.forEach(function (per) {
+          var ps = session(p, per.id);
+          if (!ps) return;
+          when.appendChild(el("li", null, [
+            el("b", { text: L(per.label) + " · " }),
+            document.createTextNode(whenLine(ps, t) + " "),
+            el("span", { cls: "pill small " + ps.status, text: t.status[ps.status] })
+          ]));
+        });
+        if (!when.children.length) when = null;
+      }
 
       var contact = el("div", { cls: "contact" });
       if (p.email) {
@@ -637,14 +836,16 @@ footer p { margin: 0; max-width: 70ch; }
         p.url ? el("a", { cls: "book", href: p.url, target: "_blank", rel: "noopener", text: t.book }) : null
       ]);
 
-      list.appendChild(el("article", { cls: "card" + (p.nov === "none" ? " dim" : "") }, [
+      var note = (s && s.note) || p.note;
+      var dim = period ? false : rank(p) === 9 || rank(p) === order.none;
+      list.appendChild(el("article", { cls: "card" + (dim ? " dim" : "") }, [
         el("div", { cls: "card-head" }, [
           el("div", null, [el("h2", { text: p.name }), el("div", { cls: "cat", text: t.cats[p.cat] || p.cat })]),
-          el("span", { cls: "pill " + p.nov, text: t.status[p.nov] })
+          s ? el("span", { cls: "pill " + s.status, text: t.status[s.status] }) : null
         ]),
-        el("div", { cls: "when", text: when }),
+        when,
         facts,
-        L(p.note) ? el("p", { cls: "note", text: L(p.note) }) : null,
+        L(note) ? el("p", { cls: "note", text: L(note) }) : null,
         foot
       ]));
     });
@@ -656,9 +857,6 @@ footer p { margin: 0; max-width: 70ch; }
       try { localStorage.setItem("lcs-lang", state.lang); } catch (e) {}
       renderStatic(); renderList();
     });
-  });
-  document.querySelectorAll("[data-view]").forEach(function (b) {
-    b.addEventListener("click", function () { state.view = b.getAttribute("data-view"); renderStatic(); renderList(); });
   });
   document.getElementById("age").addEventListener("change", function (e) { state.age = e.target.value; renderList(); });
 
